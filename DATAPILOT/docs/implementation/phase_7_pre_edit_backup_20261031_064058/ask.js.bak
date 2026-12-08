@@ -1,0 +1,61 @@
+import { api } from "../api.js";
+import { S } from "../store.js";
+import { $, $$, esc, icon, fmt, table, pageHead, callout, toast } from "../ui.js";
+
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null;
+
+export async function render(el) {
+  const p = S.profile;
+  if (!S.thread) S.thread = S.history.slice().reverse().map(h => ({ ...h, restored: true }));
+  let ex = []; try { ex = await api("/query/examples"); } catch {}
+  el.innerHTML = pageHead("Intelligence", "Ask your data", "Plain-English questions are mapped to a safe whitelist of analytical operations — nothing is generated or executed as code, so answers are exact and reproducible.",
+    `<label class="btn ${S.voiceOut ? "pri" : ""}" id="vo" style="cursor:pointer">${icon(S.voiceOut ? "volume-2" : "volume-off", 16)}Speak answers</label>`) +
+    (p.chunked ? `<div style="margin-bottom:16px">${callout("info", "Chunk mode: only row counts and missing-value questions are available.")}</div>` : "") + `
+  <div class="chat" id="chat"></div>
+  <div class="chips mt" id="sug">${ex.map(x => `<button class="chip">${icon("sparkles", 13)}${esc(x)}</button>`).join("")}</div>
+  <div class="composer mt"><button class="btn icon mic" id="mic" aria-label="Voice input" title="${SR ? "Speak your question" : "Voice input isn't supported in this browser"}" ${SR ? "" : "disabled"}>${icon("mic", 18)}</button>
+    <input id="q" type="text" placeholder="e.g. What is the average ${esc(p.numerical_columns[0] || "value")}?" autocomplete="off" aria-label="Question"><button class="btn pri" id="send">${icon("send", 16)}Ask</button></div>`;
+  draw();
+  $("#vo").onclick = (e) => { e.preventDefault(); S.voiceOut = !S.voiceOut; if (!S.voiceOut) speechSynthesis?.cancel(); render(el); };
+  const input = $("#q");
+  const ask = async (text) => {
+    text = (text ?? input.value).trim(); if (!text) return;
+    input.value = ""; S.thread.push({ query: text, pending: true }); draw();
+    try {
+      const r = await api("/query", { method: "POST", body: { query: text } });
+      S.thread[S.thread.length - 1] = r; S.history = [{ query: r.query, intent: r.intent, status: r.status, answer: r.answer }, ...S.history]; window.dispatchEvent(new Event("dp:soft"));
+      if (S.voiceOut && "speechSynthesis" in window) { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(r.answer.replace(/[`*_]/g, ""))); }
+    } catch (e) { console.error(e); S.thread.pop(); toast(e.message, "bad"); }
+    draw();
+  };
+  $("#send").onclick = () => ask();
+  input.onkeydown = (e) => { if (e.key === "Enter") ask(); };
+  $$("#sug .chip").forEach(c => c.onclick = () => ask(c.textContent));
+  if (SR) $("#mic").onclick = () => {
+    if (rec) { rec.stop(); return; }
+    rec = new SR(); rec.lang = navigator.language || "en-US"; rec.interimResults = true;
+    $("#mic").classList.add("rec");
+    rec.onresult = (e) => { input.value = [...e.results].map(r => r[0].transcript).join(""); if (e.results[e.results.length - 1].isFinal) { rec.stop(); setTimeout(() => ask(), 150); } };
+    rec.onerror = (e) => { if (e.error !== "no-speech" && e.error !== "aborted") toast("Microphone: " + e.error, "bad"); };
+    rec.onend = () => { rec = null; $("#mic")?.classList.remove("rec"); };
+    rec.start();
+  };
+  input.focus();
+}
+
+function draw() {
+  const c = $("#chat"); if (!c) return;
+  if (!S.thread.length) { c.innerHTML = `<div class="card empty"><div class="big">${icon("message-square", 28)}</div><h3>Ask anything about your data</h3><p>Try a suggestion below, type your own question, or tap the microphone to speak.</p></div>`; return; }
+  c.innerHTML = S.thread.map(t => `<div class="q">${esc(t.query)}</div>` + (t.pending ? `<div class="a"><div class="card"><span class="typing"><i></i><i></i><i></i></span></div></div>` : answer(t))).join("");
+  c.lastElementChild?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+function answer(t) {
+  const ok = t.status === "SUCCESS";
+  let data = "";
+  if (t.data && t.data.columns && t.data.rows) data = `<div class="mt">${table(t.data, { maxH: 320 })}</div>`;
+  else if (t.data && typeof t.data === "object") data = `<dl class="kv mt">${Object.entries(t.data).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(typeof v === "number" ? fmt(v) : typeof v === "object" ? JSON.stringify(v) : v)}</dd>`).join("")}</dl>`;
+  return `<div class="a"><div class="card"><div class="head">${ok ? "" : `<span class="warn">${icon("triangle-alert", 20)}</span> `}${esc(t.answer)}</div>
+    ${t.restored ? "" : `<div class="meta">${t.operation ? `<span class="badge acc">${icon("cpu", 12)}${esc(t.intent)}</span>` : ""}${t.records != null ? `<span class="badge">${(t.records || 0).toLocaleString()} records</span>` : ""}${t.missing_excluded ? `<span class="badge">${t.missing_excluded.toLocaleString()} nulls excluded</span>` : ""}${t.confidence ? `<span class="badge ${t.confidence === "HIGH" ? "ok" : "warn"}">${esc(t.confidence)} confidence</span>` : ""}</div>`}
+    ${t.operation ? `<p class="sub mt">${icon("cpu", 13)} ${esc(t.operation)}</p>` : ""}${(t.notes || []).map(n => `<p class="sub mt">${icon("info", 13)} ${esc(n)}</p>`).join("")}${data}</div></div>`;
+}

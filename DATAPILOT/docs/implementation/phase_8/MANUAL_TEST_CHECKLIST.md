@@ -1,0 +1,11 @@
+# Phase 8 — manual checklist (any browser; start with `python run.py`)
+- [ ] Load the demo dataset → **Predictive Analytics** page shows rows/columns and an empty state.
+- [ ] Choose target `profit`: suggestion "Regression" with a reason appears; identifier/date columns are disabled with reasons.
+- [ ] Train Random Forest: metrics, baseline, verdict, actual-vs-predicted, residuals, importance render; "associations, not causes" note is visible.
+- [ ] Compare all models: all three listed, best chosen by the selected test metric, train score column visible.
+- [ ] Predict tab: blank form → message; letters in a number field → message; "Fill typical values" → a number appears; an extreme value → extrapolation warning.
+- [ ] Target `is_returned`: imbalance warning appears; train Logistic Regression; verdict says whether it beats the baseline; predict shows class probabilities summing to 100%.
+- [ ] Upload a CSV containing a copy of the target as a column: it is flagged and training is refused until it is unselected.
+- [ ] Upload with a tiny memory threshold (chunk mode): the page explains that training is not available.
+- [ ] Narrow the window to phone width: no sideways scrolling inside the Phase 8 panels.
+- [ ] Open Ask Data, Overview, Insights, Visualize, AI Analyst, Report: all still work (Ask Data must not crash the tab).

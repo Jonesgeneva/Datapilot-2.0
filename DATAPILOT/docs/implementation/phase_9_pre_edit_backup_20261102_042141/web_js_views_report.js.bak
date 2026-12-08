@@ -1,0 +1,17 @@
+import { api, url } from "../api.js";
+import { S } from "../store.js";
+import { $, esc, icon, pageHead, callout, busy } from "../ui.js";
+
+export async function render(el) {
+  const p = S.profile;
+  const items = [["Dataset profile", true, "overview"], ["Preprocessing summary", p.has_clean, "studio"], ["Exploratory analysis", !!S.eda || p.has_eda, "insights"], ["AI analyst assessment", !!S.analyst || p.has_analyst, "analyst"], ["Questions asked", S.history.length > 0, "ask"], ["Predictive baseline", !!S.pred, "predict"]];
+  el.innerHTML = pageHead("Deliver", "Report", "A single, shareable document that compiles everything you've run so far. Open it, print it to PDF, or download it as HTML.",
+    `<div class="row"><button class="btn" id="pr">${icon("file-text", 16)}Print / Save PDF</button><a class="btn pri" href="${url("/report.html?dl=1")}">${icon("download", 16)}Download HTML</a></div>`) + `
+  <div class="split"><div class="card sticky"><div class="card-h"><h3>Included sections</h3></div><ul class="finds">${items.map(([t, ok, to]) => `<li>${icon(ok ? "circle-check" : "x", 17)}<span style="${ok ? "" : "color:var(--mut)"}">${t}${ok ? "" : ` — <a href="#/${to}">add</a>`}</span></li>`).join("")}</ul>
+    <p class="sub mt">Run more analyses, then press refresh — the report always reflects the current session.</p><button class="btn sm mt" id="rf">${icon("rotate-ccw", 15)}Refresh preview</button></div>
+  <div class="card tight"><iframe class="rep" id="fr" title="Report preview"></iframe></div></div>`;
+  const load = () => api("/report.html").then(h => { $("#fr").srcdoc = h; });
+  $("#rf").onclick = () => busy($("#rf"), load);
+  $("#pr").onclick = () => { const f = $("#fr").contentWindow; f.focus(); f.print(); };
+  await load();
+}

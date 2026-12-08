@@ -1,0 +1,372 @@
+[
+ {
+  "ok": true,
+  "name": "app serves UI and sample dataset loads",
+  "detail": ""
+ },
+ {
+  "ok": true,
+  "name": "sidebar has Report entry",
+  "detail": ""
+ },
+ {
+  "ok": true,
+  "name": "title/dataset defaults filled",
+  "detail": ""
+ },
+ {
+  "ok": true,
+  "name": "nine section checkboxes, all checked by default",
+  "detail": ""
+ },
+ {
+  "ok": true,
+  "name": "sections without results are tagged 'not run yet'",
+  "detail": "5"
+ },
+ {
+  "ok": true,
+  "name": "selection note explains what will be marked not generated",
+  "detail": ""
+ },
+ {
+  "ok": true,
+  "name": "form controls are labelled",
+  "detail": ""
+ },
+ {
+  "ok": true,
+  "name": "PDF button enabled, CSV disabled before generation",
+  "detail": ""
+ },
+ {
+  "ok": true,
+  "name": "preview frame hidden and empty state shown",
+  "detail": ""
+ },
+ {
+  "ok": true,
+  "name": "preview iframe is fully sandboxed (empty sandbox attribute)",
+  "detail": "['', 0, 'no-referrer']"
+ },
+ {
+  "ok": true,
+  "name": "blank title -> clear message, no request",
+  "detail": ""
+ },
+ {
+  "ok": true,
+  "name": "no sections -> clear message",
+  "detail": ""
+ },
+ {
+  "ok": true,
+  "name": "download buttons validate too (no request)",
+  "detail": ""
+ },
+ {
+  "ok": true,
+  "name": "status line shows generation time",
+  "detail": ""
+ },
+ {
+  "ok": true,
+  "name": "preview shows title, author, description",
+  "detail": ""
+ },
+ {
+  "ok": true,
+  "name": "preview has contents and 9 sections",
+  "detail": ""
+ },
+ {
+  "ok": true,
+  "name": "missing sections say 'not generated' / were not run (nothing invented)",
+  "detail": ""
+ },
+ {
+  "ok": true,
+  "name": "charts present in preview",
+  "detail": ""
+ },
+ {
+  "ok": true,
+  "name": "charts actually decoded (naturalWidth > 0)",
+  "detail": ""
+ },
+ {
+  "ok": true,
+  "name": "summary callout lists unrun sections",
+  "detail": ""
+ },
+ {
+  "ok": true,
+  "name": "setup /preprocess",
+  "detail": "{\"summary\":{\"before\":{\"rows\":648,\"cols\":14,\"missing_total\":75,\"duplicates\":8},\"after\":{\"rows\":640,\"cols\":14,\"missing_total\":0,\"duplicates\":0},\"comparison_table\":{\"columns\":[\"Metric\",\"Before\",\"After\",\""
+ },
+ {
+  "ok": true,
+  "name": "setup /eda",
+  "detail": "{\"source\":\"preprocessed\",\"shape\":[640,14],\"summary\":{\"dataset_shape\":[640,14],\"numerical_count\":7,\"categorical_count\":6,\"datetime_count\":1,\"constant_count\":0,\"high_cardinality_count\":0,\"skewed_columns"
+ },
+ {
+  "ok": true,
+  "name": "setup /analyst",
+  "detail": "{\"dataset_name\":\"sample_retail_orders.csv\",\"health\":{\"health_score\":100,\"health_tier\":\"Excellent\",\"completeness_pct\":100.0,\"key_metrics\":{\"total_rows\":648,\"total_columns\":14,\"missing_pct\":0.0,\"duplica"
+ },
+ {
+  "ok": true,
+  "name": "setup /query",
+  "detail": "{\"query\":\"average of sales_amount\",\"intent\":\"AGG_MEAN\",\"status\":\"SUCCESS\",\"answer\":\"The average of 'sales_amount' is 460.8797.\",\"operation\":\"Computed arithmetic mean of 'sales_amount' (excluding 0 nul"
+ },
+ {
+  "ok": true,
+  "name": "setup /query",
+  "detail": "{\"query\":\"what is the maximum profit\",\"intent\":\"AGG_MAX\",\"status\":\"SUCCESS\",\"answer\":\"The maximum value in 'profit' is 888.9800.\",\"operation\":\"Determined maximum value of 'profit'\",\"confidence\":\"HIGH\""
+ },
+ {
+  "ok": true,
+  "name": "setup /predictive/train",
+  "detail": "{\"model_id\":\"c0fd2ba0fe06\",\"status\":\"trained\",\"model\":\"Random Forest Regressor\",\"model_key\":\"random_forest\",\"task\":\"regression\",\"target\":\"profit\",\"features\":[\"quantity\",\"unit_price\",\"discount_pct\",\"re"
+ },
+ {
+  "ok": true,
+  "name": "setup /predictive/compare",
+  "detail": "{\"task\":\"regression\",\"target\":\"profit\",\"features\":[\"quantity\",\"unit_price\",\"discount_pct\",\"region\",\"category\",\"segment\"],\"metric\":\"rmse\",\"metric_label\":\"RMSE\",\"higher_is_better\":false,\"test_size\":0.2,"
+ },
+ {
+  "ok": true,
+  "name": "all sections now available (no 'not run yet' tags)",
+  "detail": ""
+ },
+ {
+  "ok": true,
+  "name": "preview includes exec summary",
+  "detail": ""
+ },
+ {
+  "ok": true,
+  "name": "preview includes preprocessing",
+  "detail": ""
+ },
+ {
+  "ok": true,
+  "name": "preview includes EDA",
+  "detail": ""
+ },
+ {
+  "ok": true,
+  "name": "preview includes analyst",
+  "detail": ""
+ },
+ {
+  "ok": true,
+  "name": "preview includes queries",
+  "detail": ""
+ },
+ {
+  "ok": true,
+  "name": "preview includes predictive",
+  "detail": ""
+ },
+ {
+  "ok": true,
+  "name": "preview includes conclusion",
+  "detail": ""
+ },
+ {
+  "ok": true,
+  "name": "real results appear (model, metric, hypothesis disclaimer)",
+  "detail": ""
+ },
+ {
+  "ok": true,
+  "name": "every section generated with real results (no 'not generated' callout, KPI is 0)",
+  "detail": "['SECTIONS 9 in this report', 'GENERATED 9 with real results', 'NOT GENERATED 0 no results yet', 'CSV TABLES 14 exportable']"
+ },
+ {
+  "ok": true,
+  "name": "CSV table list populated",
+  "detail": ""
+ },
+ {
+  "ok": true,
+  "name": "PDF filename safe and sensible",
+  "detail": "DataPilot_Demo_Report.pdf"
+ },
+ {
+  "ok": true,
+  "name": "PDF is a real PDF",
+  "detail": "732776"
+ },
+ {
+  "ok": true,
+  "name": "PDF has many pages and title/author metadata",
+  "detail": "Title:           DataPilot Demo Report\nSubject:         Analytical report for sample_retail_orders.csv\nKeywords:        \nAuthor:          Priya Sharma\nCreator:         DataPilot 3.0\nProducer:        R"
+ },
+ {
+  "ok": true,
+  "name": "PDF title page, contents, page numbers, footer date",
+  "detail": ""
+ },
+ {
+  "ok": true,
+  "name": "PDF sections with real content",
+  "detail": ""
+ },
+ {
+  "ok": true,
+  "name": "PDF embeds charts as images",
+  "detail": "28"
+ },
+ {
+  "ok": true,
+  "name": "status line reports the download",
+  "detail": ""
+ },
+ {
+  "ok": true,
+  "name": "HTML download safe filename, CSP, no script, charts embedded",
+  "detail": ""
+ },
+ {
+  "ok": true,
+  "name": "downloaded HTML opens standalone with charts",
+  "detail": ""
+ },
+ {
+  "ok": true,
+  "name": "CSV 'all' downloads a ZIP of tables",
+  "detail": "['dataset_columns.csv', 'preprocessing_comparison.csv', 'imputation_log.csv', 'descriptive_statistics.csv', 'numeric_outliers.csv', 'categorical_summary.csv', 'strong_correlations.csv', 'correlation_matrix.csv', 'analyst_skewed.csv', 'analyst_hypotheses.csv', 'queries.csv', 'model_metrics.csv', 'feature_importance.csv', 'model_comparison.csv']"
+ },
+ {
+  "ok": true,
+  "name": "single-table CSV has header and metric rows",
+  "detail": "Metric,Value\nMAE,18.24265523335962\nMSE,1005.6698687220464\nRMSE,31.71229838283637"
+ },
+ {
+  "ok": true,
+  "name": "only the selected sections appear",
+  "detail": ""
+ },
+ {
+  "ok": true,
+  "name": "500 shows a friendly message without internals",
+  "detail": "The server could not build the report. Try fewer sections, or check the server log."
+ },
+ {
+  "ok": true,
+  "name": "501 explains how to enable PDF",
+  "detail": ""
+ },
+ {
+  "ok": true,
+  "name": "hostile dataset uploads",
+  "detail": "200"
+ },
+ {
+  "ok": true,
+  "name": "no script ran in page or preview",
+  "detail": ""
+ },
+ {
+  "ok": true,
+  "name": "preview document has no injected elements",
+  "detail": ""
+ },
+ {
+  "ok": true,
+  "name": "hostile text shown as visible plain text",
+  "detail": ""
+ },
+ {
+  "ok": true,
+  "name": "page chrome itself does not render the hostile name as HTML",
+  "detail": ""
+ },
+ {
+  "ok": true,
+  "name": "hostile title -> safe PDF filename and valid PDF",
+  "detail": "img_src_x_onerror_window.__pwned_1_Report.pdf"
+ },
+ {
+  "ok": true,
+  "name": "hostile HTML export is inert",
+  "detail": "img_src_x_onerror_window.__pwned_1_Report.html"
+ },
+ {
+  "ok": true,
+  "name": "a different browser session cannot reach the previous session's report",
+  "detail": "409"
+ },
+ {
+  "ok": true,
+  "name": "demo dataset reloaded for the responsive and regression checks",
+  "detail": ""
+ },
+ {
+  "ok": true,
+  "name": "tablet: no report element overflows the viewport",
+  "detail": "[0, [], 0]"
+ },
+ {
+  "ok": true,
+  "name": "tablet: report page adds no horizontal scroll beyond the existing baseline",
+  "detail": "report 0 vs overview 0"
+ },
+ {
+  "ok": true,
+  "name": "mobile: no report element overflows the viewport",
+  "detail": "[0, [], 92]"
+ },
+ {
+  "ok": true,
+  "name": "mobile: report page adds no horizontal scroll beyond the existing baseline",
+  "detail": "report 92 vs overview 106"
+ },
+ {
+  "ok": true,
+  "name": "earlier page #/overview renders",
+  "detail": "WORKSPACE\nsample_retail_orders.csv\n\nProfiled in In-Memory mode \u00b7 0.05 MB on disk"
+ },
+ {
+  "ok": true,
+  "name": "earlier page #/studio renders",
+  "detail": "PREPARE\nData Studio\n\nDesign a cleaning pipeline, run it, and compare before vs a"
+ },
+ {
+  "ok": true,
+  "name": "earlier page #/insights renders",
+  "detail": "EXPLORE\nInsights\n\nStatistical profile of the raw dataset \u2014 648 rows \u00d7 14 columns"
+ },
+ {
+  "ok": true,
+  "name": "earlier page #/visualize renders",
+  "detail": "EXPLORE\nVisualize\n\nPick a chart and tune it \u2014 it redraws instantly. Hover for de"
+ },
+ {
+  "ok": true,
+  "name": "earlier page #/analyst renders",
+  "detail": "INTELLIGENCE\nAI Data Analyst\n\nA deterministic expert system synthesises profilin"
+ },
+ {
+  "ok": true,
+  "name": "earlier page #/ask renders",
+  "detail": "INTELLIGENCE\nAsk your data\n\nPlain-English questions are mapped to a safe whiteli"
+ },
+ {
+  "ok": true,
+  "name": "earlier page #/predict renders",
+  "detail": "INTELLIGENCE\nPredictive analytics\n\nPick what to predict, choose the inputs, trai"
+ },
+ {
+  "ok": true,
+  "name": "no console errors across all pages",
+  "detail": "['Failed to load resource: the server responded with a status of 500 (Internal Server Error)', 'Error: Traceback /srv/x.py\\n    at api (http://127.0.0.1:8770/js/api.js:23:17)\\n    at async http://127.0.0.1:8770/js/views/report.js:83:19\\n    at async busy (http://127.0.0.1:8770/js/ui.js:30:16)', 'Failed to load resource: the server responded with a status of 501 (Not Implemented)']"
+ },
+ {
+  "ok": true,
+  "name": "Predictive Analytics page still loads its form",
+  "detail": ""
+ }
+]

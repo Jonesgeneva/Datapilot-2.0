@@ -1,0 +1,6 @@
+# Addendum — defect in Phase 7 found and fixed during Phase 8 verification
+**Found:** 2026-11-01, real (unmocked) headless Chromium, while visiting `#/ask` in the Phase 8 browser run. The tab crashed ("Page crashed").
+**Cause:** `web/js/voice.js::onDeviceStatus()` called `SpeechRecognition.available({langs, processLocally:true})` each time the Ask page rendered. That experimental call crashed the renderer in this Chromium build. The Phase 7 browser tests used a scripted mock without an `available` method, so they could not detect it.
+**Fix:** the probe is disabled (`ON_DEVICE_PROBE_ENABLED = false`); the function reports `unsupported`, so the on-device option stays hidden. Standard online recognition is unaffected. Regression test: `tests/test_phase8.py::TestEarlierPhasesIntact::test_voice_on_device_probe_stays_disabled`.
+**Backup of the previous file:** `docs/implementation/phase_8_pre_edit_backup_20261101_072304/web_js_voice.js.bak`.
+**Not changed:** `docs/implementation/phase_7/` (immutable archive) and `DataPilot_Phase_7_Documentation.docx`; both still describe on-device recognition as "feature-detected, unverified" — read them together with this addendum. Real-microphone behaviour remains untested.

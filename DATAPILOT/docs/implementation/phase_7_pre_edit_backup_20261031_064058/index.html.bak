@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DataPilot 2.0 — AI Data Analytics Studio</title>
+<meta name="description" content="AI-powered, voice-enabled data analytics: upload a CSV, clean it, explore it, chart it, ask questions and predict.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%238a7bff'/%3E%3Cpath d='M8 22V14M14 22V9M20 22v-6M26 22V12' stroke='white' stroke-width='3' stroke-linecap='round' transform='translate(-2 0)'/%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem("dp_theme");if(!t)t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="bar"></div>
+<div id="app">
+  <aside id="side" aria-label="Primary"></aside>
+  <main>
+    <header id="top"></header>
+    <div id="view" tabindex="-1"></div>
+  </main>
+</div>
+<div id="pal" role="dialog" aria-label="Command palette"><div class="box"><input id="pal-in" type="text" placeholder="Jump to a page or run an action…" autocomplete="off"><ul id="pal-list"></ul></div></div>
+<div id="toasts" aria-live="polite"></div>
+<script src="vendor/echarts.min.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

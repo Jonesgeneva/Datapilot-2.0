@@ -1,0 +1,11 @@
+# Phase 9 — manual checklist (any browser; start with `python run.py`, then `pip install -r requirements.txt` if reportlab is missing)
+- [ ] Load the demo dataset → **Report**: title/dataset prefilled; sections without results show "not run yet".
+- [ ] Clear the title, press Generate → message, no request. Clear all sections → message.
+- [ ] Generate with nothing else run: preview shows "not performed / not generated" notes, never invented results.
+- [ ] Run Data Studio, Insights, AI Analyst, two Ask Data questions, train and compare models → Generate: all nine sections have real content.
+- [ ] Download PDF: title page, contents with page numbers, header/footer date, charts, tables; numbers match the app.
+- [ ] Download HTML: opens offline with charts. Export CSV: single table and "All tables" ZIP open in Excel; no cell starts with `=`.
+- [ ] Select only two sections → report contains only those.
+- [ ] Upload a CSV whose header is `<img src=x onerror=alert(1)>` and use `<script>` as the title: no alert; text appears literally; filenames stay plain.
+- [ ] Phone width: no sideways scrolling inside the report panels.
+- [ ] Open Overview, Studio, Insights, Visualize, AI Analyst, Ask Data, Predictive Analytics: all still work.

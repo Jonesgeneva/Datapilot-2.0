@@ -1,0 +1,17 @@
+{
+  "_comment": "Single source of truth for Phase 7. tests/js/voice_core.test.mjs checks normalizeTranscript(spoken) == normalised; tests/test_phase7.py checks the Phase 6 parser gives `intent` for `normalised`.",
+  "columns": ["order_id", "region", "category", "quantity", "unit_price", "discount_pct", "customer_age", "sales_amount", "shipping_days", "profit", "is_returned"],
+  "phrases": [
+    {"spoken": "show top five records by profit", "normalised": "show top 5 records by profit", "intent": "TOP_N", "target": "profit"},
+    {"spoken": "how many rows where quantity is greater than five", "normalised": "how many rows where quantity is greater than 5", "intent": "FILTER_COUNT", "target": "quantity"},
+    {"spoken": "Um, what is the average sales amount please", "normalised": "what is the average sales amount", "intent": "AGG_MEAN", "target": "sales_amount"},
+    {"spoken": "how many rows where discount pct is above zero point one", "normalised": "how many rows where discount pct is above 0.1", "intent": "FILTER_COUNT", "target": "discount_pct"},
+    {"spoken": "how many rows where unit price is above one thousand two hundred and fifty", "normalised": "how many rows where unit price is above 1250", "intent": "FILTER_COUNT", "target": "unit_price"},
+    {"spoken": "what is the total profit.", "normalised": "what is the total profit", "intent": "AGG_SUM", "target": "profit"},
+    {"spoken": "how many rows are there?", "normalised": "how many rows are there", "intent": "AGG_COUNT", "target": null},
+    {"spoken": "show top one record by sales amount", "normalised": "show top 1 record by sales amount", "intent": "TOP_N", "target": "sales_amount"},
+    {"spoken": "how many missing values in customer age", "normalised": "how many missing values in customer age", "intent": "MISSING_INFO", "target": "customer_age"},
+    {"spoken": "what is the maximum unit price", "normalised": "what is the maximum unit price", "intent": "AGG_MAX", "target": "unit_price"}
+  ],
+  "unchanged": ["I have one question", "what is the average profit"]
+}
