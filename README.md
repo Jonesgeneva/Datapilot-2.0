@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🧭 DataPilot 3.0
+# 🧭 DataPilot 2.0
 
 ### AI-Powered, Voice-Enabled Data Analytics and Insight Generation System
 
