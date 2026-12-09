@@ -1,0 +1,54 @@
+import { api } from "../api.js";
+import { S } from "../store.js";
+import { $, $$, esc, icon, fmt, kpi, pageHead, callout, busy, toast, table } from "../ui.js";
+import { mount, simpleBar, heat, pal, css } from "../charts.js";
+
+export async function render(el) {
+  const p = S.profile;
+  if (p.chunked) { el.innerHTML = pageHead("Intelligence", "Predict Lab", "") + callout("warn", "Modelling needs the dataset in memory."); return; }
+  const targets = await api("/predict/targets");
+  const models = (await api("/meta")).models;
+  const st = S.predCfg || (S.predCfg = { target: targets[targets.length - 1]?.name, model: "random_forest", test_size: 0.2 });
+  if (!targets.find(t => t.name === st.target)) st.target = targets[0]?.name;
+  el.innerHTML = pageHead("Intelligence", "Predict Lab", "Train a quick, honest baseline to see how predictable a column is — and which features drive it. Evaluated on held-out data.") + `
+  <div class="split"><div class="card sticky"><div class="stack">
+    <div class="field"><label>Target to predict</label><select id="tg">${targets.map(t => `<option value="${esc(t.name)}" ${t.name === st.target ? "selected" : ""}>${esc(t.name)} · ${t.task}</option>`).join("")}</select></div>
+    <div class="field"><label>Model</label><select id="md">${Object.entries(models).map(([k, v]) => `<option value="${k}" ${k === st.model ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+    <div class="field"><label>Test split: <b id="tsv">${Math.round(st.test_size * 100)}</b>%</label><input type="range" id="ts" min="10" max="40" step="5" value="${st.test_size * 100}"></div>
+    <button class="btn pri" id="go">${icon("play", 16)}Train &amp; evaluate</button>
+    <p class="sub">${icon("shield-check", 13)} Identifiers, constants and free-text columns are excluded automatically. Missing values are imputed inside the pipeline (no leakage).</p></div></div>
+  <div id="res"></div></div>`;
+  $("#ts").oninput = (e) => $("#tsv").textContent = e.target.value;
+  $("#go").onclick = () => busy($("#go"), async () => {
+    Object.assign(st, { target: $("#tg").value, model: $("#md").value, test_size: +$("#ts").value / 100 });
+    S.pred = await api("/predict", { method: "POST", body: st }); window.dispatchEvent(new Event("dp:soft")); show();
+  });
+  if (S.pred) show(); else $("#res").innerHTML = `<div class="card empty"><div class="big">${icon("flask-conical", 28)}</div><h3>Pick a target and train</h3><p>You'll get honest metrics versus a naive baseline, feature importance and an error breakdown.</p></div>`;
+
+  function show() {
+    const r = S.pred, m = r.metrics, keys = Object.keys(m);
+    const good = r.task === "regression" ? m["R²"] > 0.5 : m["Accuracy"] > m["Baseline (majority)"] + 0.05;
+    $("#res").innerHTML = `<div class="callout ${good ? "ok" : "warn"}">${icon(good ? "circle-check" : "triangle-alert", 20)}<div><b>${esc(r.headline)}</b><br><span class="sub">${esc(r.model)} · ${r.task} · trained on ${r.n_train.toLocaleString()} rows, tested on ${r.n_test.toLocaleString()}${good ? "" : " — barely beats a naive guess, so treat as weak signal."}</span></div></div>
+    <div class="grid g4 mt">${keys.map(k => kpi(k, /R²|Accuracy|F1|Baseline \(/.test(k) && m[k] <= 1.0001 ? (k === "R²" ? m[k].toFixed(3) : (m[k] * 100).toFixed(1) + "%") : fmt(m[k]), k.startsWith("Baseline") ? "naive reference" : "", k.startsWith("Baseline") ? "target" : "zap")).join("")}</div>
+    <div class="grid g2 mt"><div class="card"><div class="card-h"><h3>What drives ${esc(r.target)}?</h3><small>permutation importance</small></div><div id="imp" class="ch"></div></div>
+    <div class="card"><div class="card-h"><h3>${r.task === "regression" ? "Actual vs predicted" : "Confusion matrix"}</h3></div><div id="pv" class="ch"></div></div></div>
+    ${r.excluded.length ? `<div class="mt">${callout("info", `<b>Excluded features:</b> ${r.excluded.map(x => `<code>${esc(x.column)}</code> <span class="mut">(${esc(x.reason)})</span>`).join(" · ")}`)}</div>` : ""}`;
+    const imp = r.importance.slice(0, 12);
+    mount($("#imp"), simpleBar(imp.map(i => i.feature), imp.map(i => +i.importance.toFixed(4)), { name: "Drop in score when shuffled" }));
+    const P = pal();
+    if (r.task === "regression") {
+      const lo = Math.min(...r.actual_vs_pred.map(a => Math.min(a[0], a[1]))), hi = Math.max(...r.actual_vs_pred.map(a => Math.max(a[0], a[1])));
+      const ax = (n) => ({ type: "value", name: n, nameLocation: "middle", nameGap: 36, scale: true, nameTextStyle: { color: css("--mut") }, axisLabel: { color: css("--mut") }, splitLine: { lineStyle: { color: css("--line") } } });
+      mount($("#pv"), { grid: { left: 12, right: 18, top: 20, bottom: 8, containLabel: true }, tooltip: { trigger: "item" }, xAxis: ax("Actual"), yAxis: ax("Predicted"),
+        series: [{ type: "line", data: [[lo, lo], [hi, hi]], symbol: "none", lineStyle: { type: "dashed", color: css("--mut") }, silent: true }, { type: "scatter", data: r.actual_vs_pred, symbolSize: 7, itemStyle: { color: P[0], opacity: .6 } }] });
+    } else {
+      const c = r.confusion; const rowsum = c.matrix.map(row => row.reduce((a, b) => a + b, 0) || 1);
+      const norm = c.matrix.map((row, i) => row.map(v => v / rowsum[i]));
+      const data = []; c.matrix.forEach((row, y) => row.forEach((v, x) => data.push([x, y, v, +(norm[y][x] * 100).toFixed(0)])));
+      mount($("#pv"), { grid: { left: 8, right: 14, top: 10, bottom: 30, containLabel: true }, tooltip: { formatter: p => `Actual <b>${c.labels[p.value[1]]}</b> → predicted <b>${c.labels[p.value[0]]}</b><br>${p.value[2]} rows (${p.value[3]}% of actual)` },
+        xAxis: { type: "category", data: c.labels, name: "Predicted", nameLocation: "middle", nameGap: 28, axisLabel: { color: css("--text2") }, nameTextStyle: { color: css("--mut") } }, yAxis: { type: "category", data: c.labels, inverse: true, name: "Actual", axisLabel: { color: css("--text2") }, nameTextStyle: { color: css("--mut") } },
+        visualMap: { show: false, min: 0, max: 100, dimension: 3, inRange: { color: [css("--surface2"), P[0]] } },
+        series: [{ type: "heatmap", data, label: { show: true, color: css("--text"), fontWeight: 700 }, itemStyle: { borderColor: css("--surface"), borderWidth: 3, borderRadius: 6 } }] });
+    }
+  }
+}

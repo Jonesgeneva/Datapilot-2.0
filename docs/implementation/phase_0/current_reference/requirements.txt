@@ -1,0 +1,4 @@
+# DataPilot 2.0 - Core Dependencies (Stage 2: Ingestion & Profiling)
+streamlit>=1.30.0
+pandas>=2.0.0
+numpy>=1.24.0

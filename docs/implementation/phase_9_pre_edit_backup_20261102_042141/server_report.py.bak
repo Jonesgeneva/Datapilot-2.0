@@ -1,0 +1,82 @@
+"""Phase 9 — self-contained HTML report (print-to-PDF friendly)."""
+from __future__ import annotations
+
+import html
+import re
+from datetime import datetime
+
+import pandas as pd
+
+
+def _tbl(df: pd.DataFrame, index=False, maxrows=30) -> str:
+    if df is None or len(df) == 0:
+        return "<p class='mut'>No data.</p>"
+    return df.head(maxrows).to_html(index=index, border=0, classes="t", float_format=lambda v: f"{v:,.4g}", na_rep="—")
+
+
+def _md(md: str) -> str:
+    out, in_ul = [], False
+    for line in md.splitlines():
+        e = html.escape(line)
+        e = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", e)
+        e = re.sub(r"`(.+?)`", r"<code>\1</code>", e)
+        e = re.sub(r"(?<!\*)\*(?!\*)(.+?)\*", r"<i>\1</i>", e)
+        if line.startswith("- "):
+            if not in_ul:
+                out.append("<ul>"); in_ul = True
+            out.append(f"<li>{e[2:]}</li>")
+            continue
+        if in_ul:
+            out.append("</ul>"); in_ul = False
+        if line.startswith("### "): out.append(f"<h4>{e[4:]}</h4>")
+        elif line.startswith("## "): out.append(f"<h3>{e[3:]}</h3>")
+        elif line.startswith("# "): continue
+        elif line.strip() in ("---", ""): continue
+        else: out.append(f"<p>{e}</p>")
+    if in_ul: out.append("</ul>")
+    return "\n".join(out)
+
+
+def build(s) -> str:
+    p = s.profile
+    name = html.escape(p["name"])
+    parts = [f"""<!doctype html><html lang=en><meta charset=utf-8><title>DataPilot report — {name}</title>
+<style>
+body{{font:15px/1.6 'Segoe UI',system-ui,sans-serif;color:#1b2230;max-width:900px;margin:40px auto;padding:0 24px}}
+h1{{font-size:30px;margin:0}} h2{{margin-top:40px;border-bottom:2px solid #5b5bd6;padding-bottom:6px;color:#3a3aa8}}
+h3{{margin-top:22px}} .mut{{color:#6b7385}} .kpis{{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:20px 0}}
+.k{{border:1px solid #e1e5ee;border-radius:10px;padding:12px}} .k b{{display:block;font-size:22px}} .k span{{font-size:12px;color:#6b7385;text-transform:uppercase;letter-spacing:.06em}}
+table.t{{border-collapse:collapse;width:100%;font-size:13px;margin:10px 0}} .t th{{background:#f1f3f9;text-align:left}} .t th,.t td{{padding:6px 9px;border-bottom:1px solid #e8ebf3}}
+code{{background:#f1f3f9;padding:1px 5px;border-radius:4px}} @media print{{body{{margin:0}}}}
+</style><body>
+<p class=mut>DataPilot 2.0 · Automated analytics report · {datetime.now():%d %b %Y, %H:%M}</p>
+<h1>{name}</h1>
+<div class=kpis>
+<div class=k><b>{p['row_count']:,}</b><span>Rows</span></div><div class=k><b>{p['col_count']}</b><span>Columns</span></div>
+<div class=k><b>{p['total_missing_cells']:,}</b><span>Missing cells</span></div>
+<div class=k><b>{p['duplicate_count'] if p['duplicate_count'] is not None else '—'}</b><span>Duplicates</span></div>
+<div class=k><b>{p['memory_usage_mb']:.2f} MB</b><span>Memory</span></div></div>
+<h2>1. Dataset profile</h2>
+<p>Numerical: {', '.join(p['numerical_columns']) or '—'}<br>Categorical: {', '.join(p['categorical_columns']) or '—'}<br>
+Datetime: {', '.join(p['datetime_columns']) or '—'}<br>Boolean: {', '.join(p['boolean_columns']) or '—'}</p>
+{_tbl(p['missing_table'][['Column','Data Type','Missing Count','Missing %']])}"""]
+    if s.prep_summary:
+        ps = s.prep_summary
+        parts.append("<h2>2. Preprocessing</h2><ul>" + "".join(f"<li>{html.escape(x)}</li>" for x in ps["pipeline_log"].get("steps_executed", [])) + "</ul>")
+        parts.append(_tbl(ps["comparison_table"]))
+    if s.eda:
+        e = s.eda
+        parts.append("<h2>3. Exploratory data analysis</h2><ul>" + "".join(f"<li>{html.escape(x)}</li>" for x in e["summary"]["key_findings"]) + "</ul>")
+        parts.append("<h3>Descriptive statistics</h3>" + _tbl(e["desc_stats"]["summary_df"], index=True))
+        if e["strong_correlations"]:
+            parts.append("<h3>Strong correlations</h3>" + _tbl(pd.DataFrame(e["strong_correlations"])))
+    if s.analyst:
+        parts.append("<h2>4. AI analyst assessment</h2>" + _md(s.analyst["markdown_report"]))
+    if s.history:
+        parts.append("<h2>5. Questions asked</h2>" + "".join(f"<p><b>Q:</b> {html.escape(h['query'])}<br><span class=mut>{html.escape(str(h['answer']))}</span></p>" for h in s.history))
+    if s.prediction:
+        r = s.prediction
+        parts.append(f"<h2>6. Predictive baseline</h2><p>{html.escape(r['headline'])} ({html.escape(r['model'])}, {r['task']}, target <code>{html.escape(r['target'])}</code>)</p>"
+                     "<ul>" + "".join(f"<li>{html.escape(k)}: <b>{v:.4g}</b></li>" for k, v in r["metrics"].items()) + "</ul>")
+    parts.append("<p class=mut style='margin-top:40px'>Generated deterministically by DataPilot 2.0. Correlation does not imply causation.</p></body></html>")
+    return "\n".join(parts)
